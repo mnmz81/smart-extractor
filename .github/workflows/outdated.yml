@@ -17,7 +17,6 @@ jobs:
     permissions:
       contents: read
       issues: write
-      packages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -25,15 +24,15 @@ jobs:
         with:
           node-version: lts/*
       # npm outdated compares against what is installed. No install scripts: nothing is built here.
-      # A private registry needs its token here and in the next step (env NODE_AUTH_TOKEN).
+      # @mushilu-san/ui is a private package of another owner: GITHUB_TOKEN cannot read it, so NPM_READ_TOKEN is used.
       - run: npm ci --ignore-scripts
         working-directory: web
         if: hashFiles('web/package-lock.json') != ''
         env:
-          NODE_AUTH_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_READ_TOKEN }}
       - run: ./scripts/outdated-issue.sh
         working-directory: web
         if: hashFiles('web/package-lock.json') != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          NODE_AUTH_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_READ_TOKEN }}
